@@ -1,0 +1,42 @@
+
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar Expo CLI
+        run: npm install -g eas-cli
+
+      - name: Configurar Xcode
+        run: xcodebuild -version
+
+      - name: Gerar projeto iOS
+        run: npx expo prebuild --platform ios
+
+      - name: Compilar aplicativo
+        run: |
+          xcodebuild \
+            -workspace ios/*.xcworkspace \
+            -scheme $(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" ios/*/Info.plist 2>/dev/null | head -1) \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/Lash.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO
