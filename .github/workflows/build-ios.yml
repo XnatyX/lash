@@ -21,20 +21,18 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Instalar Expo CLI
-        run: npm install -g eas-cli
-
-      - name: Configurar Xcode
-        run: xcodebuild -version
-
       - name: Gerar projeto iOS
         run: npx expo prebuild --platform ios
+
+      - name: Identificar esquema do Xcode
+        run: |
+          xcodebuild -list -workspace ios/Lash.xcworkspace
 
       - name: Compilar aplicativo
         run: |
           xcodebuild \
-            -workspace ios/*.xcworkspace \
-            -scheme $(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" ios/*/Info.plist 2>/dev/null | head -1) \
+            -workspace ios/Lash.xcworkspace \
+            -scheme Lash \
             -sdk iphoneos \
             -configuration Release \
             -archivePath build/Lash.xcarchive \
