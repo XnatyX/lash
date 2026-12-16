@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Lash",
+    "slug": "lash",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {},
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "97f0bcb4-2aa6-443e-b3f1-728b39bd8f8b"
+      }
+    }
+  }
+}
