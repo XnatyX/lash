@@ -24,10 +24,6 @@ jobs:
       - name: Gerar projeto iOS
         run: npx expo prebuild --platform ios
 
-      - name: Identificar esquema do Xcode
-        run: |
-          xcodebuild -list -workspace ios/Lash.xcworkspace
-
       - name: Compilar aplicativo
         run: |
           xcodebuild \
@@ -38,3 +34,24 @@ jobs:
             -archivePath build/Lash.xcarchive \
             archive \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Empacotar IPA sem assinatura
+        run: |
+          APP_PATH=$(find build/Lash.xcarchive/Products/Applications -maxdepth 1 -name "*.app" -print -quit)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "Aplicativo .app não encontrado!"
+            exit 1
+          fi
+
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -r ../Lash-unsigned.ipa Payload
+
+      - name: Disponibilizar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lash-IPA
+          path: build/Lash-unsigned.ipa
+          if-no-files-found: error
